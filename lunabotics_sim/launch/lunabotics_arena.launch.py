@@ -110,8 +110,19 @@ def generate_launch_description():
             '/orbbec_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
             '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU',
+            # Joint states (Gazebo -> ROS)
+            '/lunabot/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+            # Joint commands (ROS -> Gazebo)
+            '/lunabot/steer_front_left/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double',
+            '/lunabot/steer_front_right/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double',
+            '/lunabot/bucket/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double',
+            '/lunabot/wheel_front_left/cmd_vel@std_msgs/msg/Float64]gz.msgs.Double',
+            '/lunabot/wheel_front_right/cmd_vel@std_msgs/msg/Float64]gz.msgs.Double',
+            '/lunabot/wheel_rear_left/cmd_vel@std_msgs/msg/Float64]gz.msgs.Double',
+            '/lunabot/wheel_rear_right/cmd_vel@std_msgs/msg/Float64]gz.msgs.Double',
         ],
         remappings=[
+            ('/lunabot/joint_states', '/joint_states'),
             ('/realsense_depth_camera/image', '/camera/camera/color/image_raw'),
             ('/realsense_depth_camera/camera_info', '/camera/camera/color/camera_info'),
             ('/realsense_depth_camera/depth_image', '/camera/camera/depth/image_raw'),

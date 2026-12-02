@@ -217,19 +217,23 @@
         <parent link="Frame" />
         <child link="bucket_link" />
         <axis xyz="6.025583396596713e-44 1.0 -6.310887241768095e-30" />
-        <limit lower="-4.363323" upper="-2.792527" effort="1000000" velocity="1000000" />
+        <limit lower="-4.363323" upper="-2.792527" effort="500" velocity="1.0" />
     </joint>
     <joint name="Frame_Revolute-3" type="continuous">
         <origin xyz="0.06999999922070657 -0.07500000057492726 -0.2653999994250494" rpy="3.14159265358976 -2.8421709430403976e-14 -3.141592653589793" />
         <parent link="Frame" />
         <child link="swerve_1" />
-        <axis xyz="-2.1001960734067774e-43 -1.0 6.310887241768095e-30" />
+        <axis xyz="0 1 0" />
+        <dynamics damping="2.0" friction="5.0" />
+        <limit effort="100" velocity="6.0" />
     </joint>
     <joint name="Frame_Revolute-4" type="continuous">
         <origin xyz="0.06999999922072178 -0.07500000057494491 0.26540000057495017" rpy="3.14159265358976 -2.8421709430403976e-14 -3.141592653589793" />
         <parent link="Frame" />
         <child link="swerve_2" />
-        <axis xyz="-2.1001960734067774e-43 -1.0 6.310887241768095e-30" />
+        <axis xyz="0 1 0" />
+        <dynamics damping="2.0" friction="5.0" />
+        <limit effort="100" velocity="6.0" />
     </joint>
     <joint name="Frame_Revolute-5" type="revolute">
         <origin xyz="0.8449999992207142 -0.30080000057493583 5.749208042971077e-10" rpy="-1.5707963267948681 -3.327893516313902e-14 1.5707963267948966" />
@@ -242,29 +246,91 @@
         <origin xyz="0.0 -0.3025 -0.022500000000000006" rpy="3.141592653589793 -1.5707963267948966 0" />
         <parent link="rocker_link" />
         <child link="rocker_wheel_1" />
-        <axis xyz="1.734723475976807e-18 1.0 -1.9721522630525295e-31" />
+        <axis xyz="0 1 0" />
+        <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="rocker_link_Revolute-10" type="continuous">
         <origin xyz="0.0 0.3025 -0.022500000000000006" rpy="-6.1136720154628415e-30 -1.5707963267948966 0" />
         <parent link="rocker_link" />
         <child link="rocker_wheel_2" />
-        <axis xyz="-1.734723475976807e-18 1.0 -1.9721522630525295e-31" />
+        <axis xyz="0 -1 0" />
+        <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="swerve_link_Revolute-11" type="continuous">
         <origin xyz="0.00039873999999997525 -0.2258 -0.022104080000000012" rpy="-1.5707963267948966 6.310887241768095e-30 1.5707963267948966" />
         <parent link="swerve_1" />
         <child link="swerve_wheel_1" />
-        <axis xyz="0.0 1.0 6.310887241768095e-30" />
+        <axis xyz="0 1 0" />
+        <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="swerve_link_Revolute-12" type="continuous">
         <origin xyz="-0.00039873999999997525 -0.2258 0.022104080000000012" rpy="-1.5707963267948966 6.310887241768095e-30 1.5707963267948966" />
         <parent link="swerve_2" />
         <child link="swerve_wheel_2" />
-        <axis xyz="-0.0 -1.0 0.0" />
+        <axis xyz="0 1 0" />
+        <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="Frame_Rigid-13" type="fixed">
         <origin xyz="0.10711589922071894 -0.07620000057494157 0.16500000057494912" rpy="1.5707963267949299 2.8421709430403976e-14 9.395333381182229e-28" />
         <parent link="Frame" />
         <child link="ebox_link" />
     </joint>
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/lunabot/joint_states</topic>
+    </plugin>
+    <!-- Steering: position hold (non-backdrivable): PD holds the last commanded angle; 0 = straight -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>Frame_Revolute-4</joint_name>
+      <topic>/lunabot/steer_front_left/cmd_pos</topic>
+      <p_gain>200.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>20.0</d_gain>
+      <cmd_max>100.0</cmd_max>
+      <cmd_min>-100.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>Frame_Revolute-3</joint_name>
+      <topic>/lunabot/steer_front_right/cmd_pos</topic>
+      <p_gain>200.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>20.0</d_gain>
+      <cmd_max>100.0</cmd_max>
+      <cmd_min>-100.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <!-- Bucket: position command (rad). CHECK the initial_position vs the joint limits -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>Frame_Revolute-1</joint_name>
+      <topic>/lunabot/bucket/cmd_pos</topic>
+      <p_gain>300.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>30.0</d_gain>
+      <cmd_max>500.0</cmd_max>
+      <cmd_min>-500.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <!-- Wheels: velocity command (rad/s), positive = forward -->
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>swerve_link_Revolute-12</joint_name>
+      <topic>/lunabot/wheel_front_left/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>swerve_link_Revolute-11</joint_name>
+      <topic>/lunabot/wheel_front_right/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rocker_link_Revolute-9</joint_name>
+      <topic>/lunabot/wheel_rear_left/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rocker_link_Revolute-10</joint_name>
+      <topic>/lunabot/wheel_rear_right/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+  </gazebo>
 </robot>
