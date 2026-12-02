@@ -1,0 +1,270 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="URDF">
+    <material name="frame_gray"><color rgba="0.62 0.64 0.68 1.0" /></material>
+    <material name="dark_gray"><color rgba="0.25 0.26 0.28 1.0" /></material>
+    <material name="wheel_black"><color rgba="0.08 0.08 0.08 1.0" /></material>
+    <material name="bucket_orange"><color rgba="0.90 0.45 0.10 1.0" /></material>
+    <material name="ebox_blue"><color rgba="0.15 0.30 0.60 1.0" /></material>
+    <link name="base_link" />
+    <joint name="base_link_to_Frame" type="fixed">
+        <!-- Fusion is Y-up with the steering end toward -X; ROS wants Z-up, X-forward -->
+        <origin xyz="0 0 0" rpy="1.5707963267948966 0 3.141592653589793" />
+        <parent link="base_link" />
+        <child link="Frame" />
+    </joint>
+    <link name="bucket_link">
+        <inertial>
+            <origin xyz="0.2043925840530715 -0.13349999811897348 -0.1380774863328962" rpy="0.0 -0.0 1.325410060487428e-72" />
+            <mass value="8.13093786838823" />
+            <inertia ixx="0.19910485617974072" iyy="0.24022439274929297" izz="0.2380473466874924" ixy="-3.941291737419305e-15" iyz="-6.661338147750939e-16" ixz="0.09660921015145457" />
+        </inertial>
+        <visual name="bucket_link_visual">
+            <origin xyz="0.450586104786517 0.004000001881024593 -0.29702215226927325" rpy="1.570796326794932 0.3490658503988661 -1.6309167602946506e-14" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/bucket_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="bucket_orange" />
+        </visual>
+        <collision name="bucket_link_collision">
+            <origin xyz="0.450586104786517 0.004000001881024593 -0.29702215226927325" rpy="1.570796326794932 0.3490658503988661 -1.6309167602946506e-14" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/bucket_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="Frame">
+        <inertial>
+            <origin xyz="0.3603639730167253 -0.1705495201842796 -0.00011834797051026595" rpy="0.0 0.0 0.0" />
+            <mass value="13.104451099749348" />
+            <inertia ixx="0.5380532209067277" iyy="1.4796271765796134" izz="1.2989364847755018" ixy="0.4073202068274235" iyz="-9.00114444885845e-05" ixz="0.0006110857653290762" />
+        </inertial>
+        <visual name="Frame_visual">
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/Frame.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="frame_gray" />
+        </visual>
+        <collision name="Frame_collision">
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/Frame.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="swerve_1">
+        <inertial>
+            <origin xyz="-0.0003749127772827876 -0.16605931802495755 -0.043002293096574606" rpy="0.0 1.325410060487428e-72 0.0" />
+            <mass value="3.962284684057071" />
+            <inertia ixx="0.034099066896846275" iyy="0.009912401731907217" izz="0.029387154912432933" ixy="1.790403838589083e-06" iyz="-0.005027887803217841" ixz="-1.4900431615227916e-06" />
+        </inertial>
+        <visual name="swerve_1_visual">
+            <origin xyz="-0.04349747546235065 -0.2582971061193558 -0.01519062326183125" rpy="-2.220454519570253e-16 1.5707963267948528 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/swerve_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="dark_gray" />
+        </visual>
+        <collision name="swerve_1_collision">
+            <origin xyz="-0.04349747546235065 -0.2582971061193558 -0.01519062326183125" rpy="-2.220454519570253e-16 1.5707963267948528 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/swerve_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="swerve_2">
+        <inertial>
+            <origin xyz="0.00037491121871184417 -0.16605931802494275 0.04300229424646393" rpy="0.0 1.325410060487428e-72 0.0" />
+            <mass value="3.962284684057071" />
+            <inertia ixx="0.03409906689684622" iyy="0.009912401731906328" izz="0.02938715491243471" ixy="-1.7904038386168386e-06" iyz="0.005027887803216522" ixz="-1.4900431613978915e-06" />
+        </inertial>
+        <visual name="swerve_2_visual">
+            <origin xyz="0.043497473903779706 -0.2582971061193392 0.015190624411714407" rpy="-3.2054702371425954e-44 -1.570796326794853 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/swerve_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="dark_gray" />
+        </visual>
+        <collision name="swerve_2_collision">
+            <origin xyz="0.043497473903779706 -0.2582971061193392 0.015190624411714407" rpy="-3.2054702371425954e-44 -1.570796326794853 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/swerve_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="rocker_link">
+        <inertial>
+            <origin xyz="-1.4697029016019769e-08 1.195317679503205e-08 0.0038652975570998204" rpy="1.325410060487452e-72 -0.0 0.0" />
+            <mass value="8.564304750798268" />
+            <inertia ixx="0.3464485878284758" iyy="0.01281924632453628" izz="0.34750989420402495" ixy="-3.365269273195026e-05" iyz="2.8848472985454343e-09" ixz="-3.265458684703626e-09" />
+        </inertial>
+        <visual name="rocker_link_visual">
+            <origin xyz="5.749381237762919e-10 5.749209464056549e-10 0.009999999220714333" rpy="1.5707963267948681 -0.01504411920501357 3.358331025050702e-14" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/rocker_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="frame_gray" />
+        </visual>
+        <collision name="rocker_link_collision">
+            <origin xyz="5.749381237762919e-10 5.749209464056549e-10 0.009999999220714333" rpy="1.5707963267948681 -0.01504411920501357 3.358331025050702e-14" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/rocker_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="rocker_wheel_1">
+        <inertial>
+            <origin xyz="-8.538163718239566e-05 -0.018878814514240363 -5.025166043171936e-05" rpy="0.0 -0.0 1.2446030555722283e-60" />
+            <mass value="21.97330853412787" />
+            <inertia ixx="0.21104908333618272" iyy="0.38792614418930443" izz="0.2111325536665964" ixy="-7.061797468797747e-05" iyz="-2.900924947396577e-06" ixz="-6.52580001012093e-06" />
+        </inertial>
+        <visual name="rocker_wheel_1_visual">
+            <origin xyz="-0.014781143285553728 0.1146940406772144 0.010063840842112785" rpy="4.6909738878434845e-14 0.015044119205013792 5.003169864822343e-16" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="wheel_black" />
+        </visual>
+        <collision name="rocker_wheel_1_collision">
+            <origin xyz="-0.014781143285553728 0.1146940406772144 0.010063840842112785" rpy="4.6909738878434845e-14 0.015044119205013792 5.003169864822343e-16" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="rocker_wheel_2">
+        <inertial>
+            <origin xyz="8.382966068090525e-05 -0.023878813364400033 5.2797487446039075e-05" rpy="0.0 -0.0 -1.2446030555722283e-60" />
+            <mass value="21.97330853412787" />
+            <inertia ixx="0.21104955134193482" iyy="0.38792614418930454" izz="0.21113208566084474" ixy="7.049874124675991e-05" iyz="5.024061833447391e-06" ixz="-9.02394764806802e-06" />
+        </inertial>
+        <visual name="rocker_wheel_2_visual">
+            <origin xyz="0.015077209071402408 0.10969404182705546 -0.009614614338979291" rpy="3.14159265358976 0.015044119205013348 3.1415926535897927" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="wheel_black" />
+        </visual>
+        <collision name="rocker_wheel_2_collision">
+            <origin xyz="0.015077209071402408 0.10969404182705546 -0.009614614338979291" rpy="3.14159265358976 0.015044119205013348 3.1415926535897927" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="swerve_wheel_1">
+        <inertial>
+            <origin xyz="-5.153040520962549e-05 -0.023878818117657213 8.46186617992828e-05" rpy="0.0 -0.0 0.0" />
+            <mass value="21.97330853412787" />
+            <inertia ixx="0.21113233845635548" iyy="0.3879261441893078" izz="0.21104929854642573" ixy="-3.962941834828593e-06" iyz="7.0566343299161e-05" ixz="7.7783944618659e-06" />
+        </inertial>
+        <visual name="swerve_wheel_1_visual">
+            <origin xyz="0.009840341129664339 0.10969403707379767 0.014930869202366068" rpy="3.327893516313995e-14 1.5707963267948966 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="wheel_black" />
+        </visual>
+        <collision name="swerve_wheel_1_collision">
+            <origin xyz="0.009840341129664339 0.10969403707379767 0.014930869202366068" rpy="3.327893516313995e-14 1.5707963267948966 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="swerve_wheel_2">
+        <inertial>
+            <origin xyz="-5.153040522708707e-05 0.023878816967771214 -8.461710323160787e-05" rpy="0.0 -0.0 0.0" />
+            <mass value="21.97330853412787" />
+            <inertia ixx="0.21113233845634838" iyy="0.38792614418930604" izz="0.21104929854642496" ixy="3.962941846236134e-06" iyz="7.056634328428402e-05" ixz="-7.7783944618659e-06" />
+        </inertial>
+        <visual name="swerve_wheel_2_visual">
+            <origin xyz="0.009840341129637995 -0.10969403822368555 -0.014930867643786884" rpy="3.14159265358976 -1.5707963267948102 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="wheel_black" />
+        </visual>
+        <collision name="swerve_wheel_2_collision">
+            <origin xyz="0.009840341129637995 -0.10969403822368555 -0.014930867643786884" rpy="3.14159265358976 -1.5707963267948102 0" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="ebox_link">
+        <inertial>
+            <origin xyz="2.842173785211344e-09 -0.16500000057495068 -0.05000000057493615" rpy="0.0 -0.0 -1.325410060487428e-72" />
+            <mass value="7.854" />
+            <inertia ixx="0.07782004999999981" iyy="0.032725000000000115" izz="0.09745505000000065" ixy="-2.345374049022195e-45" iyz="2.164934898019055e-15" ixz="1.1102230246251565e-16" />
+        </inertial>
+        <visual name="ebox_link_visual">
+            <origin xyz="2.842173785211344e-09 -0.16500000057494912 -5.749361875473369e-10" rpy="-1.5707963267948966 3.327893516313909e-14 1.570796326794899" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/ebox_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <material name="ebox_blue" />
+        </visual>
+        <collision name="ebox_link_collision">
+            <origin xyz="2.842173785211344e-09 -0.16500000057494912 -5.749361875473369e-10" rpy="-1.5707963267948966 3.327893516313909e-14 1.570796326794899" />
+            <geometry>
+                <mesh filename="package://lunabotics_sim/meshes/ebox_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <joint name="Frame_Revolute-1" type="revolute">
+        <origin xyz="0.7519142992207182 -0.22000000057494046 0.13676124057492606" rpy="1.5707963267948633 -2.8421709430403976e-14 -3.141592653589793" />
+        <parent link="Frame" />
+        <child link="bucket_link" />
+        <axis xyz="6.025583396596713e-44 1.0 -6.310887241768095e-30" />
+        <limit lower="-4.363323" upper="-2.792527" effort="1000000" velocity="1000000" />
+    </joint>
+    <joint name="Frame_Revolute-3" type="continuous">
+        <origin xyz="0.06999999922070657 -0.07500000057492726 -0.2653999994250494" rpy="3.14159265358976 -2.8421709430403976e-14 -3.141592653589793" />
+        <parent link="Frame" />
+        <child link="swerve_1" />
+        <axis xyz="-2.1001960734067774e-43 -1.0 6.310887241768095e-30" />
+    </joint>
+    <joint name="Frame_Revolute-4" type="continuous">
+        <origin xyz="0.06999999922072178 -0.07500000057494491 0.26540000057495017" rpy="3.14159265358976 -2.8421709430403976e-14 -3.141592653589793" />
+        <parent link="Frame" />
+        <child link="swerve_2" />
+        <axis xyz="-2.1001960734067774e-43 -1.0 6.310887241768095e-30" />
+    </joint>
+    <joint name="Frame_Revolute-5" type="revolute">
+        <origin xyz="0.8449999992207142 -0.30080000057493583 5.749208042971077e-10" rpy="-1.5707963267948681 -3.327893516313902e-14 1.5707963267948966" />
+        <parent link="Frame" />
+        <child link="rocker_link" />
+        <axis xyz="-2.1001960734068156e-43 -4.203895392974451e-45 -1.0" />
+        <limit lower="-0.261799" upper="0.261799" effort="1000000" velocity="1000000" />
+    </joint>
+    <joint name="rocker_link_Revolute-9" type="continuous">
+        <origin xyz="0.0 -0.3025 -0.022500000000000006" rpy="3.141592653589793 -1.5707963267948966 0" />
+        <parent link="rocker_link" />
+        <child link="rocker_wheel_1" />
+        <axis xyz="1.734723475976807e-18 1.0 -1.9721522630525295e-31" />
+    </joint>
+    <joint name="rocker_link_Revolute-10" type="continuous">
+        <origin xyz="0.0 0.3025 -0.022500000000000006" rpy="-6.1136720154628415e-30 -1.5707963267948966 0" />
+        <parent link="rocker_link" />
+        <child link="rocker_wheel_2" />
+        <axis xyz="-1.734723475976807e-18 1.0 -1.9721522630525295e-31" />
+    </joint>
+    <joint name="swerve_link_Revolute-11" type="continuous">
+        <origin xyz="0.00039873999999997525 -0.2258 -0.022104080000000012" rpy="-1.5707963267948966 6.310887241768095e-30 1.5707963267948966" />
+        <parent link="swerve_1" />
+        <child link="swerve_wheel_1" />
+        <axis xyz="0.0 1.0 6.310887241768095e-30" />
+    </joint>
+    <joint name="swerve_link_Revolute-12" type="continuous">
+        <origin xyz="-0.00039873999999997525 -0.2258 0.022104080000000012" rpy="-1.5707963267948966 6.310887241768095e-30 1.5707963267948966" />
+        <parent link="swerve_2" />
+        <child link="swerve_wheel_2" />
+        <axis xyz="-0.0 -1.0 0.0" />
+    </joint>
+    <joint name="Frame_Rigid-13" type="fixed">
+        <origin xyz="0.10711589922071894 -0.07620000057494157 0.16500000057494912" rpy="1.5707963267949299 2.8421709430403976e-14 9.395333381182229e-28" />
+        <parent link="Frame" />
+        <child link="ebox_link" />
+    </joint>
+</robot>

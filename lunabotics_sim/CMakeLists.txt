@@ -29,6 +29,7 @@ install(DIRECTORY
   urdf
   scripts
   config
+  meshes
   DESTINATION share/${PROJECT_NAME}
 )
 install(DIRECTORY launch rviz
