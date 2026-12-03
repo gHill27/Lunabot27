@@ -115,8 +115,8 @@
     <link name="rocker_wheel_1">
         <inertial>
             <origin xyz="-8.538163718239566e-05 -0.018878814514240363 -5.025166043171936e-05" rpy="0.0 -0.0 1.2446030555722283e-60" />
-            <mass value="21.97330853412787" />
-            <inertia ixx="0.21104908333618272" iyy="0.38792614418930443" izz="0.2111325536665964" ixy="-7.061797468797747e-05" iyz="-2.900924947396577e-06" ixz="-6.52580001012093e-06" />
+            <mass value="1.2" />
+            <inertia ixx="0.0115258" iyy="0.0211853" izz="0.0115303" ixy="-3.85657e-06" iyz="-1.58424e-07" ixz="-3.56385e-07" />
         </inertial>
         <visual name="rocker_wheel_1_visual">
             <origin xyz="-0.014781143285553728 0.1146940406772144 0.010063840842112785" rpy="4.6909738878434845e-14 0.015044119205013792 5.003169864822343e-16" />
@@ -125,18 +125,26 @@
             </geometry>
             <material name="wheel_black" />
         </visual>
+        <!-- Original grouser-mesh collision, disabled until terramechanics is implemented:
         <collision name="rocker_wheel_1_collision">
             <origin xyz="-0.014781143285553728 0.1146940406772144 0.010063840842112785" rpy="4.6909738878434845e-14 0.015044119205013792 5.003169864822343e-16" />
             <geometry>
                 <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
             </geometry>
         </collision>
+        -->
+        <collision name="rocker_wheel_1_collision">
+            <origin xyz="0 -0.0188788 0" rpy="1.5707963267948966 0 0" />
+            <geometry>
+                <cylinder radius="0.15" length="0.10" />
+            </geometry>
+        </collision>
     </link>
     <link name="rocker_wheel_2">
         <inertial>
             <origin xyz="8.382966068090525e-05 -0.023878813364400033 5.2797487446039075e-05" rpy="0.0 -0.0 -1.2446030555722283e-60" />
-            <mass value="21.97330853412787" />
-            <inertia ixx="0.21104955134193482" iyy="0.38792614418930454" izz="0.21113208566084474" ixy="7.049874124675991e-05" iyz="5.024061833447391e-06" ixz="-9.02394764806802e-06" />
+            <mass value="1.2" />
+            <inertia ixx="0.0115258" iyy="0.0211853" izz="0.0115303" ixy="3.85006e-06" iyz="2.74373e-07" ixz="-4.92813e-07" />
         </inertial>
         <visual name="rocker_wheel_2_visual">
             <origin xyz="0.015077209071402408 0.10969404182705546 -0.009614614338979291" rpy="3.14159265358976 0.015044119205013348 3.1415926535897927" />
@@ -145,18 +153,26 @@
             </geometry>
             <material name="wheel_black" />
         </visual>
+        <!-- Original grouser-mesh collision, disabled until terramechanics is implemented:
         <collision name="rocker_wheel_2_collision">
             <origin xyz="0.015077209071402408 0.10969404182705546 -0.009614614338979291" rpy="3.14159265358976 0.015044119205013348 3.1415926535897927" />
             <geometry>
                 <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
             </geometry>
         </collision>
+        -->
+        <collision name="rocker_wheel_2_collision">
+            <origin xyz="0 -0.0238788 0" rpy="1.5707963267948966 0 0" />
+            <geometry>
+                <cylinder radius="0.15" length="0.10" />
+            </geometry>
+        </collision>
     </link>
     <link name="swerve_wheel_1">
         <inertial>
             <origin xyz="-5.153040520962549e-05 -0.023878818117657213 8.46186617992828e-05" rpy="0.0 -0.0 0.0" />
-            <mass value="21.97330853412787" />
-            <inertia ixx="0.21113233845635548" iyy="0.3879261441893078" izz="0.21104929854642573" ixy="-3.962941834828593e-06" iyz="7.0566343299161e-05" ixz="7.7783944618659e-06" />
+            <mass value="1.2" />
+            <inertia ixx="0.0115303" iyy="0.0211853" izz="0.0115258" ixy="-2.16423e-07" iyz="3.85375e-06" ixz="4.24791e-07" />
         </inertial>
         <visual name="swerve_wheel_1_visual">
             <origin xyz="0.009840341129664339 0.10969403707379767 0.014930869202366068" rpy="3.327893516313995e-14 1.5707963267948966 0" />
@@ -165,18 +181,26 @@
             </geometry>
             <material name="wheel_black" />
         </visual>
+        <!-- Original grouser-mesh collision, disabled until terramechanics is implemented:
         <collision name="swerve_wheel_1_collision">
             <origin xyz="0.009840341129664339 0.10969403707379767 0.014930869202366068" rpy="3.327893516313995e-14 1.5707963267948966 0" />
             <geometry>
                 <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
             </geometry>
         </collision>
+        -->
+        <collision name="swerve_wheel_1_collision">
+            <origin xyz="0 -0.0238788 0" rpy="1.5707963267948966 0 0" />
+            <geometry>
+                <cylinder radius="0.15" length="0.10" />
+            </geometry>
+        </collision>
     </link>
     <link name="swerve_wheel_2">
         <inertial>
             <origin xyz="-5.153040522708707e-05 0.023878816967771214 -8.461710323160787e-05" rpy="0.0 -0.0 0.0" />
-            <mass value="21.97330853412787" />
-            <inertia ixx="0.21113233845634838" iyy="0.38792614418930604" izz="0.21104929854642496" ixy="3.962941846236134e-06" iyz="7.056634328428402e-05" ixz="-7.7783944618659e-06" />
+            <mass value="1.2" />
+            <inertia ixx="0.0115303" iyy="0.0211853" izz="0.0115258" ixy="2.16423e-07" iyz="3.85375e-06" ixz="-4.24791e-07" />
         </inertial>
         <visual name="swerve_wheel_2_visual">
             <origin xyz="0.009840341129637995 -0.10969403822368555 -0.014930867643786884" rpy="3.14159265358976 -1.5707963267948102 0" />
@@ -185,10 +209,18 @@
             </geometry>
             <material name="wheel_black" />
         </visual>
+        <!-- Original grouser-mesh collision, disabled until terramechanics is implemented:
         <collision name="swerve_wheel_2_collision">
             <origin xyz="0.009840341129637995 -0.10969403822368555 -0.014930867643786884" rpy="3.14159265358976 -1.5707963267948102 0" />
             <geometry>
                 <mesh filename="package://lunabotics_sim/meshes/wheel_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+        -->
+        <collision name="swerve_wheel_2_collision">
+            <origin xyz="0 0.0238788 0" rpy="1.5707963267948966 0 0" />
+            <geometry>
+                <cylinder radius="0.15" length="0.10" />
             </geometry>
         </collision>
     </link>
@@ -213,11 +245,11 @@
         </collision>
     </link>
     <joint name="Frame_Revolute-1" type="revolute">
-        <origin xyz="0.7519142992207182 -0.22000000057494046 0.13676124057492606" rpy="1.5707963267948633 -2.8421709430403976e-14 -3.141592653589793" />
+        <origin xyz="0.7519142992207182 -0.22000000057494046 0.13676124057492606" rpy="1.57079632679489 -4.36918681542207e-14 2.35619449019235" />
         <parent link="Frame" />
         <child link="bucket_link" />
         <axis xyz="6.025583396596713e-44 1.0 -6.310887241768095e-30" />
-        <limit lower="-4.363323" upper="-2.792527" effort="500" velocity="1.0" />
+        <limit lower="-2.356194" upper="0.0" effort="500" velocity="1.0" />
     </joint>
     <joint name="Frame_Revolute-3" type="continuous">
         <origin xyz="0.06999999922070657 -0.07500000057492726 -0.2653999994250494" rpy="3.14159265358976 -2.8421709430403976e-14 -3.141592653589793" />
@@ -257,17 +289,17 @@
         <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="swerve_link_Revolute-11" type="continuous">
-        <origin xyz="0.00039873999999997525 -0.2258 -0.022104080000000012" rpy="-1.5707963267948966 6.310887241768095e-30 1.5707963267948966" />
+        <origin xyz="0.00039874 -0.2258 0.03710000475" rpy="1.5707963267949 -6.31088724176809e-30 3.14159265358979" />
         <parent link="swerve_1" />
         <child link="swerve_wheel_1" />
-        <axis xyz="0 1 0" />
+        <axis xyz="0 -1 0" />
         <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="swerve_link_Revolute-12" type="continuous">
-        <origin xyz="-0.00039873999999997525 -0.2258 0.022104080000000012" rpy="-1.5707963267948966 6.310887241768095e-30 1.5707963267948966" />
+        <origin xyz="-0.00039874 -0.2258 -0.04210000245" rpy="1.5707963267949 -6.31088724176809e-30 1.5707963267949" />
         <parent link="swerve_2" />
         <child link="swerve_wheel_2" />
-        <axis xyz="0 1 0" />
+        <axis xyz="0 -1 0" />
         <limit effort="100" velocity="20.0" />
     </joint>
     <joint name="Frame_Rigid-13" type="fixed">
@@ -300,7 +332,7 @@
       <cmd_min>-100.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
-    <!-- Bucket: position command (rad). CHECK the initial_position vs the joint limits -->
+    <!-- Bucket: position command (rad). 0 = carry pose, -2.356 (-135 deg) = dump pose -->
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>Frame_Revolute-1</joint_name>
       <topic>/lunabot/bucket/cmd_pos</topic>

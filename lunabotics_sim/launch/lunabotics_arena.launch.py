@@ -1,4 +1,5 @@
 import os
+import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
@@ -58,14 +59,17 @@ def generate_launch_description():
     )
 
     # ---------------- Robot description ----------------
-    urdf_file = os.path.join(pkg_path, 'urdf', 'URDF.urdf')
-    with open(urdf_file, 'r') as f:
-        robot_description = f.read()
-
-    # Point meshes straight at the installed files so Gazebo and RViz don't
-    # depend on resolving package:// through the resource path.
+    # urdf_file = os.path.join(pkg_path, 'urdf', 'URDF.urdf')
+    # with open(urdf_file, 'r') as f:
+    #     robot_description = f.read()
+    xacro_file = os.path.join(pkg_path, 'urdf', 'lunabot.urdf.xacro')
+    robot_description = xacro.process_file(xacro_file).toxml()
     robot_description = robot_description.replace(
         'package://lunabotics_sim/', 'file://' + pkg_path + '/')
+    # Point meshes straight at the installed files so Gazebo and RViz don't
+    # depend on resolving package:// through the resource path.
+    # robot_description = robot_description.replace(
+        # 'package://lunabotics_sim/', 'file://' + pkg_path + '/')
 
     robot_state_publisher = Node(
         package='robot_state_publisher',
