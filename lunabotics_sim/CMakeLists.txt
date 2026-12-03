@@ -19,6 +19,7 @@ install(PROGRAMS
   scripts/Depth.py
   scripts/startup.py
   scripts/lidar2pointcloud.py
+  scripts/motor_interface.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
