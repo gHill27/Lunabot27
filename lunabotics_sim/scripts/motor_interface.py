@@ -13,8 +13,11 @@ Conventions (ROS REP 103: x forward, y left, z up):
 import math
 
 import rclpy
+import numpy as np
 from rclpy.node import Node
 from std_msgs.msg import Float64
+from geometry_msgs.msg import Twist
+from rclpy.signals import SignalHandlerOptions
 
 WHEELS = ('front_left', 'front_right', 'rear_left', 'rear_right')
 STEERS = ('front_left', 'front_right')
@@ -22,11 +25,11 @@ STEERS = ('front_left', 'front_right')
 WHEEL_MAX_RADPS = 20.0                     # matches the URDF joint velocity limit
 STEER_LIMIT_RAD = math.radians(90.0)       # software clamp, adjust to your hardware
 BUCKET_MIN_RAD, BUCKET_MAX_RAD = -2.356194, 0.0   # matches the URDF joint limits
-
-
-def _clamp(value, lo, hi):
-    return max(lo, min(hi, value))
-
+WHEEL_RADIUS_M = 0.15 
+WHEELBASE_M = 0.7983
+FRONT_TRACK_M = 0.56 #update
+BACK_TRACK_M = 0.56 #update with real values
+CMD_TIMEOUT_S = 0.5
 
 class LunabotMotors(Node):
     def __init__(self, node_name='lunabot_motors', robot='lunabot'):
@@ -40,58 +43,117 @@ class LunabotMotors(Node):
             for s in STEERS
         }
         self._bucket_pub = self.create_publisher(Float64, f'/{robot}/bucket/cmd_pos', 10)
+        self._last_cmd_time = self.get_clock().now()
+        self.create_subscription(Twist, '/cmd_vel', self.twist_callback, 10)
+        self.create_timer(0.1, self._watchdog)   # 10 Hz
+
+    def twist_callback(self, msg: Twist):
+        self.get_logger().info(f'cmd v={msg.linear.x:.3f} w={msg.angular.z:.3f}')
+        self._last_cmd_time = self.get_clock().now()
+
+        v = msg.linear.x          # forward speed, m/s
+        w = msg.angular.z         # yaw rate, rad/s (+ = left)
+        if abs(v) < 1e-3 and abs(w) < 1e-3:
+            self._stop()       # zero the wheels only, leave the steering where it is
+            return
+
+        # keep steer angles reachable: |w| <= |v| * tan(delta_max) / L
+        w = self._limit_omega(v,w)
+
+        self.set_robot_twist(v, w, WHEELBASE_M, FRONT_TRACK_M, BACK_TRACK_M)
+    
+    def _limit_omega(self, v, w):
+        limit = STEER_LIMIT_RAD * 0.95
+        for sign in (-1.0, 1.0):
+            vx = abs(v + sign * w * FRONT_TRACK_M / 2)
+            angle = np.arctan2(abs(w) * WHEELBASE_M, vx)   # steer angle off straight, 0..90°
+            if angle > limit:
+                w *= limit / angle                          
+        return float(w)
+
+    def _stop(self):
+        for w in WHEELS:
+            self.set_wheel_velocity(w, 0.0)
+            
+    def _watchdog(self):
+        age = (self.get_clock().now() - self._last_cmd_time).nanoseconds * 1e-9
+        if age > CMD_TIMEOUT_S:
+            self._stop()
 
     # ---------------- single-motor commands ----------------
     def set_wheel_velocity(self, wheel, radps):
         """wheel: 'front_left' | 'front_right' | 'rear_left' | 'rear_right'"""
-        radps = _clamp(float(radps), -WHEEL_MAX_RADPS, WHEEL_MAX_RADPS)
+        radps = np.clip(float(radps), -WHEEL_MAX_RADPS, WHEEL_MAX_RADPS)
         self._wheel_pubs[wheel].publish(Float64(data=radps))
 
     def set_steer_angle(self, side, angle_rad):
         """side: 'front_left' | 'front_right'. Holds the angle until changed."""
-        angle_rad = _clamp(float(angle_rad), -STEER_LIMIT_RAD, STEER_LIMIT_RAD)
+        angle_rad = np.clip(float(angle_rad), -STEER_LIMIT_RAD, STEER_LIMIT_RAD)
         self._steer_pubs[side].publish(Float64(data=angle_rad))
 
     def set_bucket_angle(self, angle_rad):
-        angle_rad = _clamp(float(angle_rad), BUCKET_MIN_RAD, BUCKET_MAX_RAD)
+        angle_rad = np.clip(float(angle_rad), BUCKET_MIN_RAD, BUCKET_MAX_RAD)
         self._bucket_pub.publish(Float64(data=angle_rad))
 
-    # ---------------- convenience groups ----------------
-    def set_all_wheels(self, radps):
-        for w in WHEELS:
-            self.set_wheel_velocity(w, radps)
+    # ------------ Calculations for individual wheels ----------------
+    def set_robot_twist(self, velocity, angular_velocity, wheelbase, front_wheeltrack, back_wheeltrack, use_sim=True):
+        """Params: 
+            velocity: refers to the body velocity 
+                of the rover
+            angular_velocity: body angular velocity
+            wheelbase: the wheelbase between two pairs of wheels
+            wheeltrack: the wheeltrack between the front set of wheels.
+            use_sim: optional, changes from publishing to gazebo topic 
+                to direct information to motor drivers
 
-    def set_left_right_wheels(self, left_radps, right_radps):
-        self.set_wheel_velocity('front_left', left_radps)
-        self.set_wheel_velocity('rear_left', left_radps)
-        self.set_wheel_velocity('front_right', right_radps)
-        self.set_wheel_velocity('rear_right', right_radps)
+            sets all the speeds of the wheels to their intended  
+            """
+        if not use_sim:
+            self.get_logger().error('real hardware has not implemented yet.')
+            raise NotImplementedError\
+        
+        
+        v, w = velocity, angular_velocity
+        vy = w * wheelbase
 
-    def set_both_steering(self, left_rad, right_rad=None):
-        self.set_steer_angle('front_left', left_rad)
-        self.set_steer_angle('front_right', left_rad if right_rad is None else right_rad)
+        # front wheels
+        v_f_l, phi_left  = self._wheel_cmd(v - w * front_wheeltrack / 2, vy)
+        v_f_r, phi_right = self._wheel_cmd(v + w * front_wheeltrack / 2, vy)
 
-    def stop_wheels(self):
-        self.set_all_wheels(0.0)
+        #back wheels
+        omega_b = angular_velocity*(back_wheeltrack/2)
+        v_b_l = velocity - omega_b#back left
+        v_b_r = velocity + omega_b #back right
+        
+        
+        velocities = [v_f_l,v_f_r,v_b_l,v_b_r]
+        for i in range(len(WHEELS)):
+            self.set_wheel_velocity(WHEELS[i],velocities[i]/WHEEL_RADIUS_M)
+        self.set_steer_angle('front_left',phi_left)
+        self.set_steer_angle('front_right',phi_right)
 
+    def _wheel_cmd(self, vx, vy):
+        """Return (signed speed, steer angle) for a wheel with velocity vector (vx, vy)."""
+        speed = np.hypot(vx, vy)
+        if vx < 0:
+            return -speed, np.arctan2(-vy, -vx)
+        return speed, np.arctan2(vy, vx)
 
 def main():
-    """Quick smoke test: steer slightly left, drive forward 3 s, stop."""
-    rclpy.init()
-    motors = LunabotMotors()
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+    node = LunabotMotors()
     try:
-        motors.set_both_steering(0.2)
-        motors.set_bucket_angle(0.0)
-        end = motors.get_clock().now().nanoseconds + 3_000_000_000
-        while rclpy.ok() and motors.get_clock().now().nanoseconds < end:
-            motors.set_all_wheels(5.0)
-            rclpy.spin_once(motors, timeout_sec=0.1)
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
     finally:
-        motors.stop_wheels()
-        rclpy.spin_once(motors, timeout_sec=0.1)
-        motors.destroy_node()
-        rclpy.shutdown()
-
+        try:
+            node._stop()
+            rclpy.spin_once(node, timeout_sec=0.1)
+        except Exception:
+            pass
+        node.destroy_node()
+        rclpy.try_shutdown()
 
 if __name__ == '__main__':
     main()

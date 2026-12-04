@@ -7,6 +7,7 @@
   <!-- Sensor macros. EDIT these filenames to match your existing macro files. -->
   <xacro:include filename="$(find lunabotics_sim)/urdf/lidar.urdf.xacro"/>
   <xacro:include filename="$(find lunabotics_sim)/urdf/realsense.urdf.xacro"/>
+  <xacro:include filename="$(find lunabotics_sim)/urdf/orbbec_camera.urdf.xacro"/>
 
   <!-- ebox_link comes out of Fusion rotated (its +Z points down, +X points back),
        so sensor offsets there are confusing. This frame sits at the center of the
@@ -27,5 +28,23 @@
   <xacro:realsense_camera name="realsense_depth_camera" parent="ebox_top">
     <origin xyz="0.11 0.0 -0.06" rpy="0 0 0"/>
   </xacro:realsense_camera>
+
+
+  <!-- ==================== ORBBEC ===================== -->
+  <xacro:astra name="orbbec_camera" parent="ebox_top">
+    <origin xyz="0.11 0.0 -0.1" rpy="0 0 0" />
+  </xacro:astra>
+
+  <gazebo>
+  <plugin filename="gz-sim-odometry-publisher-system"
+          name="gz::sim::systems::OdometryPublisher">
+    <odom_frame>odom</odom_frame>
+    <robot_base_frame>base_link</robot_base_frame>
+    <odom_topic>/odom</odom_topic>
+    <tf_topic>/tf</tf_topic>
+    <dimensions>3</dimensions>
+    <odom_publish_frequency>50</odom_publish_frequency>
+  </plugin>
+</gazebo>
 
 </robot>

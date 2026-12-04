@@ -272,7 +272,8 @@
         <parent link="Frame" />
         <child link="rocker_link" />
         <axis xyz="-2.1001960734068156e-43 -4.203895392974451e-45 -1.0" />
-        <limit lower="-0.261799" upper="0.261799" effort="1000000" velocity="1000000" />
+        <dynamics damping="20.0" friction="2.0" />
+        <limit lower="-0.261799" upper="0.261799" effort="1000" velocity="2.0" />
     </joint>
     <joint name="rocker_link_Revolute-9" type="continuous">
         <origin xyz="0.0 -0.3025 -0.022500000000000006" rpy="3.141592653589793 -1.5707963267948966 0" />
@@ -364,5 +365,22 @@
       <topic>/lunabot/wheel_rear_right/cmd_vel</topic>
       <initial_velocity>0.0</initial_velocity>
     </plugin>
+    </gazebo>   
+  <!-- Wheel friction -->
+  <gazebo reference="swerve_wheel_1">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="swerve_wheel_2">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="rocker_wheel_1">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="rocker_wheel_2">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
   </gazebo>
 </robot>

@@ -216,11 +216,11 @@ def generate_launch_description():
         depth_topic,
         visual_odom,
         base_launch,
-        ekf_node,
-        realsense_sync,
-        orbbec_sync,
-        multi_camera_sync,
+        # ekf_node,
+        # realsense_sync,
+        # orbbec_sync,
+        # multi_camera_sync,
         # delayed_rtabmap,
         # delayed_nav2,
-        # delayed_startup
+        delayed_startup
         ])

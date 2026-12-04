@@ -95,6 +95,15 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(use_sim),
     )
+    motor_cmd_node = Node(
+        package='lunabotics_sim',
+        executable='motor_interface.py',
+        output='screen',
+        parameters= [{
+            'use_sim_time': True,
+        }],
+        condition=IfCondition(use_sim),
+    )
 
     ros_gz_bridge = Node(
         package='ros_gz_bridge',
@@ -187,6 +196,7 @@ def generate_launch_description():
         realsense_launch,
         astra_launch,
         robot_state_publisher,
+        motor_cmd_node,
         delayed_spawn,
         delayed_bridge,
         # depth_node,
