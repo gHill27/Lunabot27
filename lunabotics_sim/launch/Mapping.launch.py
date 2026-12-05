@@ -129,6 +129,7 @@ def generate_launch_description():
         remappings=rtabmap_remappings,
     )
 
+    GROUND_Z = -0.451   # ground height in base_link: -0.301 wheel center - 0.15 radius
     obstacles = Node(
         package='rtabmap_util',
         executable='obstacles_detection',
@@ -137,20 +138,19 @@ def generate_launch_description():
         parameters=[{
             'frame_id': 'base_link',
             'map_frame_id': 'map',
-            'use_sim_time': True,            # matches your rtabmap include
-            'qos': 2,                        # int here, not a string
+            'use_sim_time': True,            
+            'qos': 2,                       
             'wait_for_transform': 0.5,
+            'Grid/RangeMin': '0.0',
             'Grid/RangeMax': '4.0',
-            'Grid/CellSize': '0.05',
-            'Grid/NormalsSegmentation': 'true',
-            'Grid/MaxGroundAngle': '45',
-            'Grid/MaxGroundHeight': '0.05',
-            'Grid/MaxObstacleHeight': '1.5',
-            'Grid/MinClusterSize': '20',
+            'Grid/NormalsSegmentation': 'false',
+            'Grid/MaxGroundHeight': str(GROUND_Z + 0.05),    # about -0.40
+            'Grid/MaxObstacleHeight': str(GROUND_Z + 1.8),
+            'Grid/MinClusterSize': '3',
             'Grid/FlatObstacleDetected': 'true',
         }],
         remappings=[
-            ('cloud', '/camera/camera/depth/color/points'),   # your PointCloud2 topic
+            ('cloud', '/camera/depth_registered/points'),   # your PointCloud2 topic
         ],
     )
     depth_to_cloud = Node(
@@ -217,10 +217,10 @@ def generate_launch_description():
         visual_odom,
         base_launch,
         # ekf_node,
-        # realsense_sync,
-        # orbbec_sync,
-        # multi_camera_sync,
-        # delayed_rtabmap,
-        # delayed_nav2,
+        realsense_sync,
+        orbbec_sync,
+        multi_camera_sync,
+        delayed_rtabmap,
+        delayed_nav2,
         delayed_startup
         ])

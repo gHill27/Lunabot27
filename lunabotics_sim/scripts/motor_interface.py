@@ -46,9 +46,13 @@ class LunabotMotors(Node):
         self._last_cmd_time = self.get_clock().now()
         self.create_subscription(Twist, '/cmd_vel', self.twist_callback, 10)
         self.create_timer(0.1, self._watchdog)   # 10 Hz
+        #Params to track current heading so we don't flip atan2 agressively for no reason
+        self._t_prev = None
+        self._steer_cur = {'front_left': 0.0, 'front_right': 0.0}
+        self._drive_sign = {'front_left': 1.0, 'front_right': 1.0}
 
     def twist_callback(self, msg: Twist):
-        self.get_logger().info(f'cmd v={msg.linear.x:.3f} w={msg.angular.z:.3f}')
+        # self.get_logger().info(f'cmd v={msg.linear.x:.3f} w={msg.angular.z:.3f}')
         self._last_cmd_time = self.get_clock().now()
 
         v = msg.linear.x          # forward speed, m/s
@@ -96,6 +100,7 @@ class LunabotMotors(Node):
         self._bucket_pub.publish(Float64(data=angle_rad))
 
     # ------------ Calculations for individual wheels ----------------
+    MAX_STEER_RATE = 1.57 #(rad/s)
     def set_robot_twist(self, velocity, angular_velocity, wheelbase, front_wheeltrack, back_wheeltrack, use_sim=True):
         """Params: 
             velocity: refers to the body velocity 
@@ -110,7 +115,7 @@ class LunabotMotors(Node):
             """
         if not use_sim:
             self.get_logger().error('real hardware has not implemented yet.')
-            raise NotImplementedError\
+            raise NotImplementedError
         
         
         v, w = velocity, angular_velocity
@@ -157,3 +162,67 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+
+#potential changes to functions for hystersis
+# MAX_STEER_RATE = 1.57      # rad/s
+# FOLD_HYST = 0.01           # m/s, how far vx must pass zero before the drive sign flips
+
+# def _wheel_cmd(self, side, vx, vy):
+#     """Return (signed speed, target steer angle) with hysteresis on the reverse fold."""
+#     sign = self._drive_sign[side]
+#     if sign > 0 and vx < -FOLD_HYST:
+#         sign = -1.0
+#     elif sign < 0 and vx > FOLD_HYST:
+#         sign = 1.0
+#     self._drive_sign[side] = sign
+
+#     speed = np.hypot(vx, vy)
+#     angle = np.arctan2(sign * vy, sign * vx)
+#     return sign * speed, angle
+
+# def set_robot_twist(self, velocity, angular_velocity, wheelbase,
+#                     front_wheeltrack, back_wheeltrack, use_sim=True):
+#     if not use_sim:
+#         self.get_logger().error('real hardware has not implemented yet.')
+#         raise NotImplementedError
+
+#     v, w = velocity, angular_velocity
+#     vy = w * wheelbase
+
+#     # time step from the node clock (sim time when use_sim_time is true)
+#     now = self.get_clock().now()
+#     if self._t_prev is None:
+#         dt = 0.05
+#     else:
+#         dt = (now - self._t_prev).nanoseconds * 1e-9
+#     self._t_prev = now
+#     if dt <= 0.0:                      # clock paused or repeated stamp
+#         return
+#     step = MAX_STEER_RATE * min(dt, 0.2)
+
+#     # front wheels: target angle and speed, then slew and gate
+#     targets = {}
+#     fl_speed, targets['front_left'] = self._wheel_cmd(
+#         'front_left', v - w * front_wheeltrack / 2, vy)
+#     fr_speed, targets['front_right'] = self._wheel_cmd(
+#         'front_right', v + w * front_wheeltrack / 2, vy)
+#     speeds = {'front_left': fl_speed, 'front_right': fr_speed}
+
+#     for side in ('front_left', 'front_right'):
+#         cur = self._steer_cur[side]
+#         new = cur + float(np.clip(targets[side] - cur, -step, step))
+#         self._steer_cur[side] = new
+#         # only drive as hard as the module's alignment allows
+#         speeds[side] *= max(0.0, float(np.cos(targets[side] - new)))
+#         self.set_steer_angle(side, new)
+
+#     # rear wheels: fixed, speed only
+#     half = back_wheeltrack / 2
+#     v_b_l = v - w * half
+#     v_b_r = v + w * half
+
+#     velocities = [speeds['front_left'], speeds['front_right'], v_b_l, v_b_r]
+#     for name, vel in zip(WHEELS, velocities):
+#         self.set_wheel_velocity(name, vel / WHEEL_RADIUS_M)
