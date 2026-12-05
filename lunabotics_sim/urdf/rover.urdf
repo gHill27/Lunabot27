@@ -316,21 +316,23 @@
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>Frame_Revolute-4</joint_name>
       <topic>/lunabot/steer_front_left/cmd_pos</topic>
-      <p_gain>200.0</p_gain>
+      <use_force_commands>true</use_force_commands>
+      <p_gain>10.0</p_gain>
       <i_gain>0.0</i_gain>
-      <d_gain>20.0</d_gain>
-      <cmd_max>100.0</cmd_max>
-      <cmd_min>-100.0</cmd_min>
+      <d_gain>0.0</d_gain>
+      <cmd_max>40.0</cmd_max>
+      <cmd_min>-40.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>Frame_Revolute-3</joint_name>
       <topic>/lunabot/steer_front_right/cmd_pos</topic>
-      <p_gain>200.0</p_gain>
+      <use_force_commands>true</use_force_commands>
+      <p_gain>10.0</p_gain>
       <i_gain>0.0</i_gain>
-      <d_gain>20.0</d_gain>
-      <cmd_max>100.0</cmd_max>
-      <cmd_min>-100.0</cmd_min>
+      <d_gain>0.0</d_gain>
+      <cmd_max>40.0</cmd_max>
+      <cmd_min>-40.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
     <!-- Bucket: position command (rad). 0 = carry pose, -2.356 (-135 deg) = dump pose -->
