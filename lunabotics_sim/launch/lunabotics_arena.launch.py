@@ -31,6 +31,11 @@ def generate_launch_description():
     use_astra_arg = DeclareLaunchArgument(
         'use_astra', default_value='false',
         description='Set to true to launch the Astra hardware camera nodes')
+    
+    headless = LaunchConfiguration('headless')
+    headless_arg = DeclareLaunchArgument(
+        'headless', default_value='false',
+        description='Run Gazebo server only, with no GUI window')
 
     # ---------------- Gazebo resource path ----------------
     # One SetEnvironmentVariable that keeps whatever is already set, and adds
@@ -54,7 +59,12 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(ros_gz_sim_dir, 'launch', 'gz_sim.launch.py')
         ),
-        launch_arguments={'gz_args': f'-r {world_path}'}.items(),
+        launch_arguments={
+            'gz_args': [
+                PythonExpression(["'-r -s ' if '", headless, "'.lower() == 'true' else '-r '"]),
+                world_path,
+            ],
+        }.items(),
         condition=IfCondition(use_sim),
     )
 
@@ -90,7 +100,7 @@ def generate_launch_description():
         arguments=[
             '-topic', '/robot_description',
             '-name', 'lunabot',
-            '-x', '0', '-y', '1.6', '-z', '1.0',
+            '-x', '1.6', '-y', '-1.4', '-z', '1.0',
         ],
         output='screen',
         condition=IfCondition(use_sim),

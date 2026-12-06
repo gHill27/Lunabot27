@@ -8,7 +8,7 @@
     <link name="base_link" />
     <joint name="base_link_to_Frame" type="fixed">
         <!-- Fusion is Y-up with the steering end toward -X; ROS wants Z-up, X-forward -->
-        <origin xyz="0 0 0" rpy="1.5707963267948966 0 3.141592653589793" />
+        <origin xyz="0.8675 0 0.3008" rpy="1.5707963267948966 0 3.141592653589793" />
         <parent link="base_link" />
         <child link="Frame" />
     </joint>

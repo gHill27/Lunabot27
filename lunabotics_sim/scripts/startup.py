@@ -41,7 +41,7 @@ class Startup(Node):
 
 
         self.linear_speed: float = 0.0
-        self.angular_speed : float = 0.45
+        self.angular_speed : float = 0.35
         odom_topic = '/odom'
         cmd_vel_topic = '/cmd_vel'
         self.stop_tolerance = math.radians(2) #2 degree tolerance

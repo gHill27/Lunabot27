@@ -39,11 +39,11 @@
 
     # Points below this height count as floor
     #previously 0.05 lowered with new urdf baselink placement (will need to change for real bot)
-    Grid/MaxGroundHeight: "-0.37"  
+    Grid/MaxGroundHeight: "0.01"  
     Grid/MinObstacleHeight: "0"          # disable this filter (0 = off)
 
     # Ignore anything above robot height
-    Grid/MaxObstacleHeight: "1.05"
+    Grid/MaxObstacleHeight: "1.35"
 
     # Filters noise specks
     Grid/MinClusterSize: "5"

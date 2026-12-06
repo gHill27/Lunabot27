@@ -22,7 +22,7 @@ def generate_launch_description():
     base_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_share, 'launch', 'lunabotics_arena.launch.py')),
-        launch_arguments={'use_sim': 'true'}.items(),
+        launch_arguments={'use_sim': 'true', 'headless': 'true'}.items(),
     )
     realsense_sync = Node(
         package='rtabmap_sync',
@@ -129,7 +129,7 @@ def generate_launch_description():
         remappings=rtabmap_remappings,
     )
 
-    GROUND_Z = -0.451   # ground height in base_link: -0.301 wheel center - 0.15 radius
+    GROUND_Z = -0.15   # ground height in base_link
     obstacles = Node(
         package='rtabmap_util',
         executable='obstacles_detection',
@@ -141,11 +141,11 @@ def generate_launch_description():
             'use_sim_time': True,            
             'qos': 2,                       
             'wait_for_transform': 0.5,
-            'Grid/RangeMin': '0.0',
+            'Grid/RangeMin': '0.3',
             'Grid/RangeMax': '4.0',
             'Grid/NormalsSegmentation': 'false',
-            'Grid/MaxGroundHeight': str(GROUND_Z + 0.05),    # about -0.40
-            'Grid/MaxObstacleHeight': str(GROUND_Z + 1.8),
+            'Grid/MaxGroundHeight': str(GROUND_Z + 0.14),    # about -0.01
+            'Grid/MaxObstacleHeight': str(GROUND_Z + 1.5),
             'Grid/MinClusterSize': '3',
             'Grid/FlatObstacleDetected': 'true',
         }],
@@ -221,6 +221,6 @@ def generate_launch_description():
         orbbec_sync,
         multi_camera_sync,
         delayed_rtabmap,
-        delayed_nav2,
+        # delayed_nav2,
         delayed_startup
         ])
