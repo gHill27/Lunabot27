@@ -22,7 +22,7 @@ def generate_launch_description():
     base_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_share, 'launch', 'lunabotics_arena.launch.py')),
-        launch_arguments={'use_sim': 'true', 'headless': 'true'}.items(),
+        launch_arguments={'use_sim': 'true', 'false': 'true'}.items(),
     )
     realsense_sync = Node(
         package='rtabmap_sync',
@@ -31,7 +31,7 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'approx_sync': True,
-            'approx_sync_max_interval': 0.02,
+            'approx_sync_max_interval': 0.1,
             'use_sim_time': True,
         }],
         remappings=[
@@ -49,7 +49,7 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'approx_sync': True,
-            'approx_sync_max_interval': 0.02,
+            'approx_sync_max_interval': 0.1,
             'use_sim_time': True,
         }],
         remappings=[
@@ -67,7 +67,7 @@ def generate_launch_description():
         parameters=[{
             'rgbd_cameras': 2,
             'approx_sync': True,
-            'approx_sync_max_interval': 0.05,
+            'approx_sync_max_interval': 0.1,
             'use_sim_time': True,
         }],
         remappings=[
@@ -198,9 +198,9 @@ def generate_launch_description():
         output='screen',
     )
     # The bridge starts at 6 s, so wait for it and the camera topics
-    delayed_rtabmap = TimerAction(period=10.0, actions=[rtabmap, rtabmap_viz, depth_to_cloud, obstacles])
+    delayed_rtabmap = TimerAction(period=10.0, actions=[rtabmap, depth_to_cloud, obstacles]) #rtab_viz add here later
     delayed_nav2 = TimerAction(period=12.0, actions=[nav2, rviz])
-    delayed_startup = TimerAction(period=15.0, actions=[startup])
+    delayed_startup = TimerAction(period=25.0, actions=[startup])
 
     # fastdds_profile = SetEnvironmentVariable(
     #     name='FASTRTPS_DEFAULT_PROFILES_FILE',
@@ -221,6 +221,6 @@ def generate_launch_description():
         orbbec_sync,
         multi_camera_sync,
         delayed_rtabmap,
-        # delayed_nav2,
+        delayed_nav2,
         delayed_startup
         ])

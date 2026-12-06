@@ -21,6 +21,7 @@ def generate_launch_description():
     use_sim = LaunchConfiguration('use_sim')
     use_realsense = LaunchConfiguration('use_realsense')
     use_astra = LaunchConfiguration('use_astra')
+    headless = LaunchConfiguration('headless')
 
     use_sim_arg = DeclareLaunchArgument(
         'use_sim', default_value='true',
@@ -32,7 +33,6 @@ def generate_launch_description():
         'use_astra', default_value='false',
         description='Set to true to launch the Astra hardware camera nodes')
     
-    headless = LaunchConfiguration('headless')
     headless_arg = DeclareLaunchArgument(
         'headless', default_value='false',
         description='Run Gazebo server only, with no GUI window')
@@ -202,6 +202,7 @@ def generate_launch_description():
         use_sim_arg,
         use_realsense_arg,
         use_astra_arg,
+        headless_arg,
         gz_sim,
         realsense_launch,
         astra_launch,
