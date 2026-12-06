@@ -160,9 +160,9 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'use_sim_time':True,
-            'decimation': 4,       # Downsamples 640x480 to 160x120 for fast Nav2 raycasting
+            'decimation': 2,       # Downsamples 640x480 to 160x120 for fast Nav2 raycasting (changed to only 320x240)
             'max_depth': 4.0,      # Clip noisy far points
-            'voxel_size': 0.05,    # 5cm voxel grid filter
+            'voxel_size': 0.02,    # 2cm voxel grid filter
             'approx_sync': True,
         }],
         remappings=[

@@ -31,8 +31,8 @@
 
 
   <!-- ==================== ORBBEC ===================== -->
-  <xacro:astra name="orbbec_camera" parent="ebox_top">
-    <origin xyz="0.11 0.0 -0.1" rpy="0 0 0" />
+  <xacro:astra name="orbbec_camera" parent="base_link">
+    <origin xyz="-0.78 0.0 -0.22" rpy="0 0 3.14157" />
   </xacro:astra>
 
   <gazebo>

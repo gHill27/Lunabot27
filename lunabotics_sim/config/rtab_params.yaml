@@ -26,26 +26,27 @@
     # Occupancy Grid / Costmap Generation
     Grid/FromDepth: "true"
     Grid/3D: "true"
-    Grid/RayTracing: "true"
+    Grid/RayTracing: "false" #was true 
     Grid/CellSize: "0.05"
 
     # 0 = laser scan, 1 = depth/point cloud, 2 = both
     Grid/Sensor: "2"
     Grid/RangeMax: "5.0"
-    Grid/MinObstacleHeight: "0.30"
     Grid/NormalsSegmentation: "true"
 
     # Floor detected by surface normals, handles slight slopes
-    Grid/MaxGroundAngle: "45"
+    Grid/MaxGroundAngle: "30"
 
     # Points below this height count as floor
-    Grid/MaxGroundHeight: "0.05"
+    #previously 0.05 lowered with new urdf baselink placement (will need to change for real bot)
+    Grid/MaxGroundHeight: "-0.37"  
+    Grid/MinObstacleHeight: "0"          # disable this filter (0 = off)
 
     # Ignore anything above robot height
-    Grid/MaxObstacleHeight: "1.5"
+    Grid/MaxObstacleHeight: "1.05"
 
     # Filters noise specks
-    Grid/MinClusterSize: "20"
+    Grid/MinClusterSize: "5"
 
     # Keeps low obstacles close to the floor
     Grid/FlatObstacleDetected: "true"
