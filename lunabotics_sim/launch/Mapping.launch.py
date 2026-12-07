@@ -6,24 +6,54 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Time
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable, TimerAction
+from launch_ros.actions import Node, SetParameter
+from launch_ros.parameter_descriptions import ParameterValue
+from launch.conditions import IfCondition
 
+GROUND_Z = -0.15   # floor height in base_link (base_link sits at wheel-center height)
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('lunabotics_sim')
-    rtabmap_share = get_package_share_directory('rtabmap_launch')
     nav2_share = get_package_share_directory('nav2_bringup')
 
-    # Switch to the raw sim depth to test whether Depth.py filtering is the problem:
-    #   depth_topic:=/camera/camera/depth/image_raw
-    depth_topic = DeclareLaunchArgument('depth_topic', default_value='/camera/camera/depth/image_raw')
-    visual_odom = DeclareLaunchArgument('visual_odometry', default_value='false')
+    #------ launch configs --------
+    use_sim = LaunchConfiguration('use_sim')
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    headless = LaunchConfiguration('headless')
 
-    # Existing launch, in sim mode
+    #------ launch args --------
+    args = [
+        DeclareLaunchArgument('use_sim', default_value='true',
+                              description='Launch Gazebo (true) or real hardware (false)'),
+        DeclareLaunchArgument('use_sim_time', default_value='true',
+                              description='Use /clock instead of wall time'),
+        DeclareLaunchArgument('headless', default_value='false',
+                              description='Gazebo server only, no GUI'),
+        DeclareLaunchArgument('use_rtabmap_viz', default_value='false'),
+        DeclareLaunchArgument('use_rviz', default_value='true'),
+        DeclareLaunchArgument('run_startup', default_value='true',
+                              description='Run the startup spin node'),
+    ]
+    set_sim_time = SetParameter(
+        name='use_sim_time',
+        value=ParameterValue(use_sim_time, value_type=bool))
+    
+    # depth_topic = DeclareLaunchArgument('depth_topic', default_value='/camera/camera/depth/image_raw')
+    # visual_odom = DeclareLaunchArgument('visual_odometry', default_value='false')
+
+
+    #----launches-------
+    #lunabot launch with arena
     base_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_share, 'launch', 'lunabotics_arena.launch.py')),
-        launch_arguments={'use_sim': 'true', 'false': 'true'}.items(),
+        launch_arguments={
+            'use_sim': use_sim,
+            'use_sim_time': use_sim_time, 
+            'headless': headless, 
+        }.items(),
     )
+    #--------- Camera Sync Packages -----------
     realsense_sync = Node(
         package='rtabmap_sync',
         executable='rgbd_sync',
@@ -76,16 +106,8 @@ def generate_launch_description():
             ('rgbd_images', '/rgbd_images'),
         ],
     )
-
-    ekf_node = Node(
-        package='robot_localization',
-        executable='ekf_node',
-        name='ekf_filter_node',
-        output='screen',
-        parameters=[os.path.join(pkg_share, 'config', 'ekf.yaml')],
-    )
-
-    # RTAB-Map
+    
+    # --------- RTAB-Map -------------------
     rtabmap_common_params = [
         os.path.join(pkg_share, 'config', 'rtab_params.yaml'),
         {
@@ -127,9 +149,8 @@ def generate_launch_description():
         output='screen',
         parameters=rtabmap_common_params,
         remappings=rtabmap_remappings,
+        condition=IfCondition(LaunchConfiguration('use_rtabmap_viz'))
     )
-
-    GROUND_Z = -0.15   # ground height in base_link
     obstacles = Node(
         package='rtabmap_util',
         executable='obstacles_detection',
@@ -171,6 +192,8 @@ def generate_launch_description():
             ('cloud', '/camera/depth_registered/points')
         ]
     )
+
+    # -------------- Nav2, Rviz -------------------
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(nav2_share, 'launch', 'navigation_launch.py')),
@@ -179,14 +202,6 @@ def generate_launch_description():
             'params_file': os.path.join(pkg_share, 'config', 'nav2_params.yaml'),
         }.items(),
     )
-    startup = Node(
-        package='lunabotics_sim',
-        executable='startup.py',
-        name='startupNode',
-        parameters=[{'use_sim_time': True}],
-        output='screen',
-    )
-
     # RViz2 pre-loaded with the Nav2 default panel
     rviz_config_file = os.path.join(nav2_share, 'rviz', 'nav2_default_view.rviz')
     rviz = Node(
@@ -196,11 +211,28 @@ def generate_launch_description():
         arguments=['-d', rviz_config_file],
         parameters=[{'use_sim_time': True}],
         output='screen',
+        condition=IfCondition(LaunchConfiguration('use_rviz'))
     )
-    # The bridge starts at 6 s, so wait for it and the camera topics
-    delayed_rtabmap = TimerAction(period=10.0, actions=[rtabmap, depth_to_cloud, obstacles]) #rtab_viz add here later
+
+    # -------------------- Startup ---------------
+    startup = Node(
+        package='lunabotics_sim', executable='startup.py', name='startupNode',
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('run_startup')))
+
+    # ------------- EKF ---------------
+    ekf_node = Node(
+        package='robot_localization',
+        executable='ekf_node',
+        name='ekf_filter_node',
+        output='screen',
+        parameters=[os.path.join(pkg_share, 'config', 'ekf.yaml')],
+    )
+
+    # ------------ Delayed Startups -----------------------
+    delayed_rtabmap = TimerAction(period=10.0, actions=[rtabmap, rtabmap_viz, depth_to_cloud, obstacles]) #rtab_viz add here later
     delayed_nav2 = TimerAction(period=12.0, actions=[nav2, rviz])
-    delayed_startup = TimerAction(period=25.0, actions=[startup])
+    delayed_startup = TimerAction(period=35.0, actions=[startup])
 
     # fastdds_profile = SetEnvironmentVariable(
     #     name='FASTRTPS_DEFAULT_PROFILES_FILE',
@@ -213,14 +245,13 @@ def generate_launch_description():
     #TODO: for implementatoin with wifi fix the dds profile! all local currnetly!!!!!
 
     return LaunchDescription([
-        depth_topic,
-        visual_odom,
+        *args,
+        set_sim_time,
         base_launch,
-        # ekf_node,
         realsense_sync,
         orbbec_sync,
         multi_camera_sync,
         delayed_rtabmap,
         delayed_nav2,
-        delayed_startup
-        ])
+        delayed_startup,
+    ])

@@ -4,38 +4,47 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     IncludeLaunchDescription, TimerAction, DeclareLaunchArgument,
-    SetEnvironmentVariable,
-)
+    SetEnvironmentVariable, ExecuteProcess
+    )
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch.launch_description_sources import PythonLaunchDescriptionSource, AnyLaunchDescriptionSource
-from launch_ros.actions import Node
+from launch_ros.actions import Node, SetParameter
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
+
+WORLD_NAME = 'lunabotics_artemis_arena'
+WORLD_STEP = '0.01'
 
 def generate_launch_description():
     pkg_path = get_package_share_directory('lunabotics_sim')
     ros_gz_sim_dir = get_package_share_directory('ros_gz_sim')
 
-    # ---------------- Launch arguments ----------------
+    #--------------- Launch Configurations ------------
     use_sim = LaunchConfiguration('use_sim')
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    headless = LaunchConfiguration('headless')
     use_realsense = LaunchConfiguration('use_realsense')
     use_astra = LaunchConfiguration('use_astra')
-    headless = LaunchConfiguration('headless')
 
-    use_sim_arg = DeclareLaunchArgument(
-        'use_sim', default_value='true',
-        description='Set to true to launch Gazebo simulation instead of real hardware')
-    use_realsense_arg = DeclareLaunchArgument(
-        'use_realsense', default_value='false',
-        description='Set to true to launch the RealSense hardware camera nodes')
-    use_astra_arg = DeclareLaunchArgument(
-        'use_astra', default_value='false',
-        description='Set to true to launch the Astra hardware camera nodes')
+    # ---------------- Launch arguments ----------------
+    args = [
+        DeclareLaunchArgument('use_sim', default_value='true',
+                              description='Launch Gazebo (true) or real hardware (false)'),
+        DeclareLaunchArgument('use_sim_time', default_value='true',
+                              description='Use /clock instead of wall time'),
+        DeclareLaunchArgument('headless', default_value='false',
+                              description='Gazebo server only, no GUI'),
+        DeclareLaunchArgument('use_realsense', default_value='false',
+                              description='Launch RealSense hardware nodes (sim off only)'),
+        DeclareLaunchArgument('use_astra', default_value='false',
+                              description='Launch Astra hardware nodes (sim off only)'),
+    ]
+    set_sim_time = SetParameter(
+        name='use_sim_time',
+        value=ParameterValue(use_sim_time, value_type=bool))
     
-    headless_arg = DeclareLaunchArgument(
-        'headless', default_value='false',
-        description='Run Gazebo server only, with no GUI window')
 
     # ---------------- Gazebo resource path ----------------
     # One SetEnvironmentVariable that keeps whatever is already set, and adds
@@ -57,11 +66,12 @@ def generate_launch_description():
     # ---------------- Gazebo + arena ----------------
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(ros_gz_sim_dir, 'launch', 'gz_sim.launch.py')
-        ),
+            os.path.join(ros_gz_sim_dir, 'launch', 'gz_sim.launch.py')),
         launch_arguments={
             'gz_args': [
-                PythonExpression(["'-r -s ' if '", headless, "'.lower() == 'true' else '-r '"]),
+                PythonExpression([
+                    "'-r -s ' if '", headless,
+                    "'.strip().lower() in ('true', '1', 'yes') else '-r '"]),
                 world_path,
             ],
         }.items(),
@@ -69,17 +79,10 @@ def generate_launch_description():
     )
 
     # ---------------- Robot description ----------------
-    # urdf_file = os.path.join(pkg_path, 'urdf', 'URDF.urdf')
-    # with open(urdf_file, 'r') as f:
-    #     robot_description = f.read()
     xacro_file = os.path.join(pkg_path, 'urdf', 'lunabot.urdf.xacro')
     robot_description = xacro.process_file(xacro_file).toxml()
     robot_description = robot_description.replace(
         'package://lunabotics_sim/', 'file://' + pkg_path + '/')
-    # Point meshes straight at the installed files so Gazebo and RViz don't
-    # depend on resolving package:// through the resource path.
-    # robot_description = robot_description.replace(
-        # 'package://lunabotics_sim/', 'file://' + pkg_path + '/')
 
     robot_state_publisher = Node(
         package='robot_state_publisher',
@@ -100,7 +103,7 @@ def generate_launch_description():
         arguments=[
             '-topic', '/robot_description',
             '-name', 'lunabot',
-            '-x', '1.6', '-y', '-1.4', '-z', '1.0',
+            '-x', '1.6', '-y', '-1.4', '-z', '0.15',
         ],
         output='screen',
         condition=IfCondition(use_sim),
@@ -109,9 +112,6 @@ def generate_launch_description():
         package='lunabotics_sim',
         executable='motor_interface.py',
         output='screen',
-        parameters= [{
-            'use_sim_time': True,
-        }],
         condition=IfCondition(use_sim),
     )
 
@@ -197,12 +197,10 @@ def generate_launch_description():
     delayed_bridge = TimerAction(period=5.0, actions=[ros_gz_bridge])
 
     return LaunchDescription([
+        *args,
+        set_sim_time,
         set_gz_path,
         set_ign_path,
-        use_sim_arg,
-        use_realsense_arg,
-        use_astra_arg,
-        headless_arg,
         gz_sim,
         realsense_launch,
         astra_launch,
@@ -210,8 +208,4 @@ def generate_launch_description():
         motor_cmd_node,
         delayed_spawn,
         delayed_bridge,
-        # depth_node,
-        # fiducial_node,
-        # orb_node,
-        # canny_node,
     ])

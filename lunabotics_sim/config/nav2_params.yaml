@@ -219,7 +219,7 @@ local_costmap:
           data_type: PointCloud2
           marking: true
           clearing: false
-          min_obstacle_height: 0.05 #similar reason to collision motior for both 
+          min_obstacle_height: 0.1 #similar reason to collision motior for both 
           max_obstacle_height: 1.85 #similar reason to collision motior for both 
           # raytrace_max_range: 5.0
           obstacle_max_range: 3.0
@@ -231,7 +231,7 @@ local_costmap:
           obstacle_max_range: 4.0
           raytrace_max_range: 4.0 
           raytrace_min_range: 0.0
-          min_obstacle_height: 0.05  #similar reason to collision motior for both 
+          min_obstacle_height: 0.1  #similar reason to collision motior for both 
           max_obstacle_height: 1.5 #similar reason to collision motior for both 
       # obstacle_layer:
       #   plugin: "nav2_costmap_2d::ObstacleLayer"  

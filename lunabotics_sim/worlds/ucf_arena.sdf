@@ -53,7 +53,7 @@
     </gui>
 
     <physics type="ode">
-      <real_time_update_rate>1000.0</real_time_update_rate>
+      <real_time_update_rate>50.0</real_time_update_rate>
       <max_step_size>0.01</max_step_size> <!-- also changed to prevent lag-->
       <real_time_factor>1</real_time_factor>
       <max_contacts>100</max_contacts> <!--in order to prevent serious lag-->
