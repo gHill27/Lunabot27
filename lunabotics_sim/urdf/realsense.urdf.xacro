@@ -51,7 +51,7 @@
       <sensor name="${name}_depth_camera" type="rgbd_camera">
         <gz_frame_id>${name}_optical_link</gz_frame_id>
         <always_on>true</always_on>
-        <update_rate>30</update_rate>
+        <update_rate>15</update_rate> <!-- Intentionally lowered frame rate to reduce lag (mapping only is 1hz anyway)-->
         <visualize>true</visualize>
         <!-- Dynamic topic name based on the camera name -->
         <topic>/${name}</topic>
@@ -73,6 +73,11 @@
               <far>10.0</far>
             </clip>
           </depth_camera>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.019</stddev>  <!-- D430 @ ~2 m same calc as astra sigma_z = approx 0.00476*Z^2 -->
+          </noise>
         </camera>
       </sensor>
     </gazebo>

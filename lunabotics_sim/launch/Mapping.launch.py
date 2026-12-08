@@ -232,7 +232,7 @@ def generate_launch_description():
     # ------------ Delayed Startups -----------------------
     delayed_rtabmap = TimerAction(period=10.0, actions=[rtabmap, rtabmap_viz, depth_to_cloud, obstacles]) #rtab_viz add here later
     delayed_nav2 = TimerAction(period=12.0, actions=[nav2, rviz])
-    delayed_startup = TimerAction(period=35.0, actions=[startup])
+    delayed_startup = TimerAction(period=15.0, actions=[startup])
 
     # fastdds_profile = SetEnvironmentVariable(
     #     name='FASTRTPS_DEFAULT_PROFILES_FILE',
@@ -255,3 +255,4 @@ def generate_launch_description():
         delayed_nav2,
         delayed_startup,
     ])
+    

@@ -18,7 +18,7 @@
 
     # Motion & Registration
     # 0 = 3D->3D (SVD, required for multi-camera without OpenGV), 1 = 3D->2D (PnP), 2 = 2D->2D
-    Vis/EstimationType: "0"
+    Vis/EstimationType: "0" #wait we should lowkey 100% check if this is correct because i think its wrong for our application (major compute saving?)
 
     # Minimum 3D feature matches required to accept a loop closure
     Vis/MinInliers: "20"
@@ -66,10 +66,10 @@
     Kp/MaxFeatures: "500"
 
     # 6 = GFTT/BRIEF, 8 = ORB (fast and reliable for indoor/sim)
-    Kp/DetectorStrategy: "6"
+    Kp/DetectorStrategy: "8" #6 gives a warning i dont have it setting to orb for now (but check later)
 
-    # Must match Kp/DetectorStrategy
-    Vis/FeatureType: "6"
+    # Must match Kp/DetectorStrategy 
+    Vis/FeatureType: "8" #similarly check this
 
     # Max features used for visual registration
     Vis/MaxFeatures: "500"

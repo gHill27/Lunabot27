@@ -72,7 +72,7 @@
       <!-- Tells Gazebo to use the Z-forward optical frame for point clouds -->
       <gz_frame_id>${name}_depth_optical_frame</gz_frame_id>
       <always_on>true</always_on>
-      <update_rate>30</update_rate>
+      <update_rate>15</update_rate> <!-- Intentionally lowered frame rate to reduce lag (mapping only is 1hz anyway)-->
       <visualize>true</visualize>
       <!-- The leading slash forces the topic to the root: /orbbec_camera -->
       <topic>/${name}</topic>
@@ -93,6 +93,11 @@
             <far>10.0</far>
           </clip>
         </depth_camera>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.008</stddev>  <!-- Astra @ 2m using RSME (distance^2 x subpixel RSME ) -->
+        </noise>
       </camera>
     </sensor>
   </gazebo>
