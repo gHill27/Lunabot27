@@ -112,6 +112,7 @@ def generate_launch_description():
         package='lunabotics_sim',
         executable='motor_interface.py',
         output='screen',
+        parameters= [{'use_sim_time': use_sim_time}],
         condition=IfCondition(use_sim),
     )
 
